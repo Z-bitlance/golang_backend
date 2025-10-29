@@ -1,0 +1,65 @@
+# 测试相关命令
+.PHONY: test test-unit test-integration test-coverage test-clean
+
+# 运行所有测试
+test:
+	@echo "🧪 Running all tests..."
+	go test -v ./tests/...
+
+# 运行单元测试
+test-unit:
+	@echo "🔬 Running unit tests..."
+	go test -v ./tests/unit/...
+
+# 运行集成测试
+test-integration:
+	@echo "🔗 Running integration tests..."
+	go test -v ./tests/integration/...
+
+# 运行测试并生成覆盖率报告
+test-coverage:
+	@echo "📊 Running tests with coverage..."
+	go test -v -coverprofile=coverage.out ./tests/...
+	go tool cover -html=coverage.out -o coverage.html
+	@echo "📈 Coverage report generated: coverage.html"
+
+# 清理测试文件
+test-clean:
+	@echo "🧹 Cleaning test files..."
+	rm -f coverage.out coverage.html
+	go clean -testcache
+
+# 运行特定包的测试
+test-package:
+	@echo "🎯 Running tests for package: $(PACKAGE)"
+	go test -v ./$(PACKAGE)
+
+# 运行测试并显示详细输出
+test-verbose:
+	@echo "🔍 Running tests with verbose output..."
+	go test -v -race ./tests/...
+
+# 运行基准测试
+test-bench:
+	@echo "⚡ Running benchmark tests..."
+	go test -bench=. -benchmem ./tests/...
+
+# 运行测试并检查竞态条件
+test-race:
+	@echo "🏃 Running tests with race detection..."
+	go test -race ./tests/...
+
+# 安装测试依赖
+test-deps:
+	@echo "📦 Installing test dependencies..."
+	go mod download
+	go install github.com/stretchr/testify/assert@latest
+	go install github.com/stretchr/testify/mock@latest
+	go install github.com/stretchr/testify/suite@latest
+
+# 生成测试报告
+test-report:
+	@echo "📋 Generating test report..."
+	go test -v -json ./tests/... > test-results.json
+	@echo "📄 Test results saved to test-results.json"
+
